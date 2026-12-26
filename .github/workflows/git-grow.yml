@@ -28,7 +28,7 @@ jobs:
       - if: env.READY != 'true'
         run: echo "::notice::The secret GARDEN_TOKEN is missing, so the garden stays as it is."
       - if: env.READY == 'true'
-        uses: Mechming/git-grow@2ab8fd28575d0e433ffcc458fb36c48fcca165b1
+        uses: Mechming/git-grow@v1
         with:
           garden: ${{ github.repository_owner }}
           token: ${{ secrets.GARDEN_TOKEN }}
