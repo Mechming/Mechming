@@ -1,0 +1,35 @@
+# Draws the garden in the README again every night. It is in the branch garden.
+name: git-grow
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  push:
+    branches: [main]
+    paths: [.github/workflows/git-grow.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: git-grow-garden
+  cancel-in-progress: true
+
+jobs:
+  garden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      READY: ${{ secrets.GARDEN_TOKEN != '' }}
+    steps:
+      # Without the token only public code counts, and that would replace the whole
+      # garden with a small one.
+      - if: env.READY != 'true'
+        run: echo "::notice::The secret GARDEN_TOKEN is missing, so the garden stays as it is."
+      - if: env.READY == 'true'
+        uses: Mechming/git-grow@2ab8fd28575d0e433ffcc458fb36c48fcca165b1
+        with:
+          garden: ${{ github.repository_owner }}
+          token: ${{ secrets.GARDEN_TOKEN }}
+          publish: true
